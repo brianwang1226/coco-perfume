@@ -19,3 +19,11 @@ if (ENTRY.length < 1 || ENTRY.length > 800 || ENTRY.trim().length === 0) {
 const outDir = process.env["MAKEFUN_OUTPUT_DIR"] ?? "/output";
 mkdirSync(outDir, { recursive: true });
 writeFileSync(join(outDir, "entry.txt"), ENTRY);
+
+// Read-back: the file the judge reads must be byte-identical to ENTRY —
+// no trailing newline, no encoding surprise.
+import { readFileSync } from "node:fs";
+const written = readFileSync(join(outDir, "entry.txt"), "utf8");
+if (written !== ENTRY) {
+  throw new Error("entry.txt does not match ENTRY byte for byte");
+}
